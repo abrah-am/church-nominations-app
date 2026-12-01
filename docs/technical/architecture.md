@@ -3,6 +3,21 @@
 **Status:** Proposed architecture approved (2026-10-16); local application foundation implemented. Remaining policy details are listed below.
 **Last updated:** 2026-10-16
 
+## OneBody platform direction (approved 2026-11-30)
+
+The Product Owner selected a clean production-target frontend in `apps/web-app` (Option A). This supersedes the earlier incremental replacement target in `apps/web-next` and its mock completion roadmap for new development. Historical decisions and acceptance evidence below remain intact; they do not authorize new work on the reference apps.
+
+- Preserve `apps/web`, `apps/web-next`, `docs/prototype-v2` and the existing `apps/api`. Reuse validated tooling, UI primitives, domain logic and tests selectively after checking compatibility; do not copy the mock election engine.
+- One React/TypeScript/Vite frontend, one Spring Boot modular-monolith API, one PostgreSQL database. Retain the existing npm-app convention; use the verified runtime and dependency baseline when scaffolding.
+- Frontend boundaries: `src/app` (routes, layouts, providers), `src/core` (identity, church context, API access), `src/components/ui`, `src/modules/nominations`, and `src/i18n`. Create directories only when needed. Board and Groups are future modules, not scaffolding requirements.
+- Backend: reuse existing domain services and migrations. Verify API contracts before integration; map DTOs explicitly. Do not rename Java packages, rewrite the backend, or introduce microservices as part of this decision.
+- Shared identity, church context and authorization are platform capabilities; module permissions are enforced server-side. No cross-tenant access, individual ballot disclosure or real API fallback to fixtures. Preserve scoped participant capabilities and separate presentation projections.
+- English/Spanish and responsive accessibility from the first UI story. Local dev authentication is not production-ready; production identity, transport, authorization and privacy validation are pilot release gates.
+- Prototype V2 is the UX/workflow reference, not an API contract. Existing election policy conflicts must be resolved against approved product decisions before coding; no new election rules are approved here.
+- Deliver small vertical slices after minimal application foundation. Defer billing, conference administration, future modules and speculative shared abstractions.
+
+See [product vision](../product/vision.md) and [backlog](../product/backlog.md). This is a documentation decision only; application scaffolding and workflow changes require subsequent PRs.
+
 ## Context and constraints
 
 - Two-tier web application: React + TypeScript frontend and REST API backend.
@@ -38,7 +53,7 @@
 
 ## Application shape
 
-### Incremental frontend replacement (approved 2026-11-09)
+### Historical incremental frontend replacement (approved 2026-11-09; superseded for new development)
 
 The Product Owner approved a separate React/TypeScript/Vite/Tailwind/shadcn
 frontend in `apps/web-next`. Existing `apps/web`, `apps/api` and the approved
