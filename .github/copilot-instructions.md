@@ -1,23 +1,10 @@
-# Repository Instructions
+# OneBody repository instructions
 
-Church Nominations App uses React/TypeScript/Vite in `apps/web` and Java/Spring Boot/Gradle with PostgreSQL/Flyway in `apps/api`.
+New frontend: `apps/web-app`. Existing API: `apps/api`. Preserve `apps/web`, `apps/web-next` and `docs/prototype-v2` unless explicitly authorized.
 
-## Context
-
-- Use `README.md`'s Code Map to locate relevant domains and components.
-- For a story, read its `requirements.md`; read `handoff.md` when resuming.
-- Search relevant sections of product and technical docs. Load more context when needed for dependencies, API contracts, privacy, authorization, tenant isolation, data handling, or correctness.
-- Search source before opening files, and avoid rereading unchanged context.
-
-## Engineering
-
-- Follow existing architecture and keep changes focused; avoid unrelated refactors and unjustified dependencies.
-- Preserve tenant isolation, authorization, ballot confidentiality, and voter privacy.
-- Add or update focused tests for changed behavior. Do not claim checks passed unless executed.
-- Never commit credentials or secrets.
-
-## Workflow
-
-`docs/development-workflow.md` is authoritative for phases, approvals, delegation, QA evidence, review, and handoffs. Do not implement unapproved scope.
-
-Do not merge or deploy without explicit authorization. Preserve unrelated work and report changed files and executed checks.
+- Read the assigned story requirements and relevant source first; use README and targeted searches to locate dependencies. Read existing handoff if resuming.
+- Follow approved product decisions and architecture; resolve conflicts with the human owner. Never infer rules from fixtures or invent API contracts.
+- Implement only authorized scope. No delegation by default; follow [lean workflow](../docs/development-workflow.md).
+- Preserve tenant isolation, server authorization, ballot confidentiality, voter privacy and audit history. Never commit secrets.
+- Add focused tests and run applicable checks. Report actual results, changed files and blockers; never claim unrun checks.
+- No merge, deployment or destructive operations without explicit human approval.
