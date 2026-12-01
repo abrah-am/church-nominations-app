@@ -1,4 +1,8 @@
-# Church Nominations App
+# OneBody — Nominations
+
+**Many gifts. One mission.**
+
+OneBody is a modular church administration platform. Nominations is the first product; Board and Groups are future modules. See the [product vision](docs/product/vision.md).
 
 Local-development foundation for the React + TypeScript web app and Java/Spring Boot REST API. The API persists church-scoped election setup in PostgreSQL.
 
@@ -6,13 +10,13 @@ Local-development foundation for the React + TypeScript web app and Java/Spring 
 
 The repository separates the applications under `apps/`: `apps/web` contains the React client, and `apps/api` contains the Spring Boot API and database migrations. Within those applications, code is organized by feature/domain so contributors can work in a focused area.
 
-`apps/web-next` is the isolated, incremental replacement frontend foundation.
+`apps/web-app` is the approved new production-target frontend (not yet scaffolded). `apps/web-next` is the preserved frontend reference, previously the incremental replacement foundation.
 See its [README](apps/web-next/README.md) for tooling, module boundaries and local
 commands, and [WEB-NEXT-M0](docs/stories/WEB-NEXT-M0/requirements.md) for scope.
 It does not replace the existing client yet. The approved
 [Prototype V2](docs/prototype-v2/README.md) remains the workflow/UX reference.
 The M1 Admin shell and accepted M2 read-only Position Workspace are implemented
-in `apps/web-next`. The approved M3–M6 frontend completion sequence is tracked
+in `apps/web-next`. The historical M3–M6 frontend completion sequence is tracked
 in the [product backlog](docs/product/backlog.md).
 
 ### Web (`apps/web/src`)

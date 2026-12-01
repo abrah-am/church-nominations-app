@@ -4,7 +4,11 @@
 
 **POC baseline evidence (backlog snapshot 2026-10-16):** The local application foundation was reported implemented; API tests 2/2 and frontend tests 4/4 passed, frontend production build and API boot JAR succeeded, and a browser check showed `API connected`. The frontend lint note was one existing non-null assertion warning in `apps/web/src/main.tsx`. These are historical baseline results, not current full-suite or story-acceptance claims. The local POC workflow includes onboarding, annual boards/attendance, election setup, nominations/consolidation, private rounds/ballots, cutoff/reopen, reveal, and candidate decisions.
 
-## Active Stories
+## Current direction (2026-11-30)
+
+OneBody Nominations will be implemented incrementally in the new `apps/web-app` frontend, retaining the existing API. See [vision](vision.md) and [architecture](../technical/architecture.md). The historical frontend roadmap below is superseded for new development; preserve all acceptance and implementation evidence. A separate backlog PR will reconcile story priorities and define the first implementation stories. Until then, do not treat historical roadmap items as authorization to continue mock development.
+
+## Historical frontend stories
 
 | ID | Epic | Story | Priority | Workflow status | Dependencies | Requirements |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -13,7 +17,7 @@
 | WEB-NEXT-M1 | New Frontend | Approved Admin shell, application navigation and viewing-context header only | Product Owner accepted | Accepted 2026-11-09; UX confirms final screenshots match; delivered on main via PR #37 | WEB-NEXT-M0; approved refined shell; no M2 content | [requirements](../stories/WEB-NEXT-M1/requirements.md) · [implementation plan](../stories/WEB-NEXT-M1/implementation-plan.md) · [handoff](../stories/WEB-NEXT-M1/handoff.md) · [screenshots](../stories/WEB-NEXT-M1/screenshot-comparison.html) |
 | WEB-NEXT-M0 | New Frontend | Isolated React/TypeScript/Tailwind/shadcn foundation; no Admin shell | Delivered; standalone acceptance not recorded | Implemented and validated; delivered on main via PR #37 (`3f788fd`); do not infer separate M0 acceptance | Approved Prototype V2; separate API dependencies; M1 visual approval gate | [requirements](../stories/WEB-NEXT-M0/requirements.md) · [implementation plan](../stories/WEB-NEXT-M0/implementation-plan.md) · [handoff](../stories/WEB-NEXT-M0/handoff.md) · [visual options](../stories/WEB-NEXT-M0/ux-directions.md) |
 
-## Frontend Completion Roadmap (Product Owner approved 2026-11-10)
+## Historical Frontend Completion Roadmap (approved 2026-11-10; superseded 2026-11-30)
 
 Keep all implementation in `apps/web-next`. Reuse the accepted shadcn design system, Admin shell, workspace/domain types, and replaceable mock services. Keep mock state local and explicit; preserve poll history, decision/response events, and the distinction between viewed context and active participant session. No backend integration, legacy app changes, Prototype V2 changes, merge, or deployment is included.
 
