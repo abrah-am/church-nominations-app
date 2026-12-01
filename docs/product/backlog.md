@@ -4,9 +4,41 @@
 
 **POC baseline evidence (backlog snapshot 2026-10-16):** The local application foundation was reported implemented; API tests 2/2 and frontend tests 4/4 passed, frontend production build and API boot JAR succeeded, and a browser check showed `API connected`. The frontend lint note was one existing non-null assertion warning in `apps/web/src/main.tsx`. These are historical baseline results, not current full-suite or story-acceptance claims. The local POC workflow includes onboarding, annual boards/attendance, election setup, nominations/consolidation, private rounds/ballots, cutoff/reopen, reveal, and candidate decisions.
 
-## Current direction (2026-11-30)
+## Current OneBody delivery roadmap (2026-11-30)
 
-OneBody Nominations will be implemented incrementally in the new `apps/web-app` frontend, retaining the existing API. See [vision](vision.md) and [architecture](../technical/architecture.md). The historical frontend roadmap below is superseded for new development; preserve all acceptance and implementation evidence. A separate backlog PR will reconcile story priorities and define the first implementation stories. Until then, do not treat historical roadmap items as authorization to continue mock development.
+New implementation targets `apps/web-app`, reusing verified API capabilities in `apps/api`. See [vision](vision.md), [architecture](../technical/architecture.md) and [lean workflow](../development-workflow.md). Prior frontend and POC stories below are historical reference/evidence, not an active implementation queue. Preserve their IDs, statuses and links; map relevant requirements to new stories during refinement, without assuming prior acceptance transfers to the new app.
+
+| Milestone | Exit outcome |
+| --- | --- |
+| OB-M0 — Preparation | Product/architecture, lean workflow and initial backlog merged |
+| OB-M1 — Application foundation | Clean frontend, navigation, local authentication, protected routes, church context and Nominations entry |
+| OB-M2 — Nominations setup | Real election/term/position and committee setup with verified contracts |
+| OB-M3 — Nomination process | Scoped participant access, submissions and consolidation preserving originals |
+| OB-M4 — Voting and decisions | Configurable polls, confidential ballots, aggregate results, explicit administrator decisions and candidate responses |
+| OB-M5 — History and presentation | Immutable poll/decision history, replacement/finalization workflows and controlled read-only presentation |
+| OB-M6 — Pilot readiness | Production identity/transport, tenant authorization, privacy/integrity review, deployment and end-to-end pilot validation |
+
+### Active implementation queue
+
+Only the first two stories are refined. Ready means requirements are prepared for review, not authorization to implement. Refine subsequent stories progressively; verify existing API contracts and approved product decisions before coding. Sizes are qualitative estimates.
+
+| ID | Story | Priority | Size | Status | Dependencies |
+| --- | --- | --- | --- | --- | --- |
+| APP-001 | [Initialize OneBody frontend](../stories/APP-001/requirements.md) | P0 | Small | Ready | OB-M0 |
+| APP-002 | [Application shell and navigation](../stories/APP-002/requirements.md) | P0 | Small | Ready | APP-001 |
+| APP-003 | Login page | P0 | Small | Backlog | APP-002 |
+| APP-004 | Local authentication and protected routes | P0 | Medium | Backlog | APP-003; verified identity API |
+| APP-005 | Church selection and context | P0 | Medium | Backlog | APP-004; verified church API and membership constraints |
+| APP-006 | Nominations module landing page | P0 | Small | Backlog | APP-005 |
+| NOM-001 | Display elections | P1 | Small | Backlog | APP-006; verified election API |
+| NOM-002 | Create an election | P1 | Medium | Backlog | NOM-001 |
+| NOM-003 | Display election positions | P1 | Small | Backlog | NOM-001 |
+| NOM-004 | Configure election positions | P1 | Medium | Backlog | NOM-003 |
+| SEC-001 | Production identity and secure session/transport | P0 release gate | TBD | Backlog | APP-004; security design |
+| SEC-002 | Tenant, participant, presentation and ballot privacy/integrity verification | P0 release gate | TBD | Relevant workflows; independent review |
+| PILOT-001 | Deployment and end-to-end pilot readiness | P0 release gate | TBD | Backlog | OB-M1–M5; SEC-001/002 |
+
+Security requirements apply from the first affected story, not only at release. Local dev authentication is not production authentication; no real church data or public pilot until release gates pass. APP-005 must not assume multi-church membership support. Later milestones are outcomes, not approved detailed business rules; resolve conflicts with product owner. Board, Groups, billing and conference portals remain out of scope.
 
 ## Historical frontend stories
 
