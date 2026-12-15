@@ -1,6 +1,6 @@
 # APP-002 — Application shell and navigation
 
-**Status:** Ready (implementation depends on APP-001 completion)
+**Status:** Completed
 **Module:** Core
 **Priority:** P0
 **Dependencies:** APP-001
@@ -27,4 +27,4 @@ Authentication, church/term selectors, real settings, election workflows, partic
 Focused tests for default route, active navigation, mobile menu and keyboard behavior; npm run check. Compare desktop/mobile screenshots to approved references and verify the three viewport widths. Report any unexecuted browser checks and deviations.
 
 ## Delivery evidence
-Pending implementation and human acceptance.
+Merged [PR #45](https://github.com/abrah-am/church-nominations-app/pull/45), main 036cdcf. Product Owner confirmed completion. CI passed on branch and main. PR reports 13 tests, lint/build and Chromium checks at 1440/390/320px, keyboard and Spanish validation; screenshots in this story directory. Screen-reader/user testing not performed; browser checks not independently repeated.
