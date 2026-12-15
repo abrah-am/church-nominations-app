@@ -1,6 +1,6 @@
 # APP-001 — Initialize OneBody frontend
 
-**Status:** Ready
+**Status:** Completed
 **Module:** Core
 **Priority:** P0
 **Dependencies:** OneBody architecture and lean workflow (merged)
@@ -27,4 +27,4 @@ Navigation shell, login, API calls, election logic, mock data, future modules, d
 From apps/web-app run npm ci and npm run check; verify dev page and both locale resources. Review CI paths and permissions; report actual CI status separately from local checks. Do not claim browser or CI checks unless executed.
 
 ## Delivery evidence
-Pending implementation and human acceptance.
+Merged [PR #44](https://github.com/abrah-am/church-nominations-app/pull/44), main f319f1b. CI passed; PR reports 4 tests and local build/lint passed. Reviewed source; browser checks not independently repeated. Product Owner proceeded to APP-002.
