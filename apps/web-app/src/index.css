@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Keep the light-only theme stable: shadcn primitives carry `dark:` utilities,
+   which must not follow the OS color scheme without an explicit `.dark` class. */
+@custom-variant dark (&:is(.dark *));
+
 :root {
   color-scheme: light;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

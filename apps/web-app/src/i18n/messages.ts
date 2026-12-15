@@ -4,17 +4,54 @@ export type Locale = (typeof locales)[number]
 
 type MessageCatalog = {
   appName: string
-  welcome: string
+  appTagline: string
+  skipToMainContent: string
+  homeLinkLabel: string
+  sidebarLabel: string
+  navigationLabel: string
+  navigationGroupLabel: string
+  navNominations: string
+  navSettings: string
+  openNavigation: string
+  closeNavigation: string
+  mainContentLabel: string
+  placeholderDescription: string
 }
+
+export type Messages = MessageCatalog
 
 export const messages = {
   en: {
     appName: 'OneBody',
-    welcome: 'Welcome to OneBody.',
+    appTagline: 'Administration',
+    skipToMainContent: 'Skip to main content',
+    homeLinkLabel: 'OneBody home',
+    sidebarLabel: 'Application sidebar',
+    navigationLabel: 'Application navigation',
+    navigationGroupLabel: 'Application',
+    navNominations: 'Nominations',
+    navSettings: 'Settings',
+    openNavigation: 'Open navigation',
+    closeNavigation: 'Close navigation',
+    mainContentLabel: 'Main content',
+    placeholderDescription:
+      'This destination is a placeholder. Its workflow is not implemented yet.',
   },
   es: {
     appName: 'OneBody',
-    welcome: 'Te damos la bienvenida a OneBody.',
+    appTagline: 'Administración',
+    skipToMainContent: 'Saltar al contenido principal',
+    homeLinkLabel: 'Inicio de OneBody',
+    sidebarLabel: 'Barra lateral de la aplicación',
+    navigationLabel: 'Navegación de la aplicación',
+    navigationGroupLabel: 'Aplicación',
+    navNominations: 'Nominaciones',
+    navSettings: 'Configuración',
+    openNavigation: 'Abrir navegación',
+    closeNavigation: 'Cerrar navegación',
+    mainContentLabel: 'Contenido principal',
+    placeholderDescription:
+      'Este destino es un marcador de posición. Su flujo de trabajo aún no está implementado.',
   },
 } as const satisfies Record<Locale, MessageCatalog>
 
