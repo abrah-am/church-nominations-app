@@ -2,6 +2,16 @@ export const locales = ['en', 'es'] as const
 
 export type Locale = (typeof locales)[number]
 
+export function isLocale(value: unknown): value is Locale {
+  return typeof value === 'string' && (locales as readonly string[]).includes(value)
+}
+
+// Fixed, untranslated option names: each language is listed in its own name.
+export const localeNames: Record<Locale, string> = {
+  en: 'English',
+  es: 'Español',
+}
+
 type MessageCatalog = {
   appName: string
   appTagline: string
@@ -15,6 +25,7 @@ type MessageCatalog = {
   openNavigation: string
   closeNavigation: string
   mainContentLabel: string
+  languageLabel: string
   placeholderDescription: string
 }
 
@@ -34,6 +45,7 @@ export const messages = {
     openNavigation: 'Open navigation',
     closeNavigation: 'Close navigation',
     mainContentLabel: 'Main content',
+    languageLabel: 'Language',
     placeholderDescription:
       'This destination is a placeholder. Its workflow is not implemented yet.',
   },
@@ -50,6 +62,7 @@ export const messages = {
     openNavigation: 'Abrir navegación',
     closeNavigation: 'Cerrar navegación',
     mainContentLabel: 'Contenido principal',
+    languageLabel: 'Idioma',
     placeholderDescription:
       'Este destino es un marcador de posición. Su flujo de trabajo aún no está implementado.',
   },

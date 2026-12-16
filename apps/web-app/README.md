@@ -25,9 +25,9 @@ npm run check   # lint, tests, and build
 ## Layout
 
 - `src/app` — application composition: `App` (locale provider + router), `routes.tsx`, `paths.ts`, `navigation.ts`
-- `src/app/shell` — application shell: sidebar/header layout, navigation and route placeholders
+- `src/app/shell` — application shell: sidebar/header layout, navigation, language selector and route placeholders
 - `src/components/ui` — shadcn-compatible primitives (`button`, `sheet`) reused selectively from the reference app
-- `src/i18n` — English and Spanish message resources plus `LocaleProvider` / `useMessages`
+- `src/i18n` — English and Spanish message resources plus `LocaleProvider` (locale state, persistence and `document.lang` sync), `useMessages` / `useLocale` / `useSetLocale`
 - `src/lib/utils.ts` — shadcn-compatible `cn` helper
 - `src/index.css` and `components.json` — Tailwind and shadcn-compatible styling foundation
 
@@ -38,4 +38,6 @@ npm run check   # lint, tests, and build
 
 Both destinations are placeholders. Desktop (≥1024px) shows a fixed left sidebar; narrower widths replace it with an **Open navigation** button and a dismissible navigation sheet.
 
-The app follows the browser language for Spanish (`es` or `es-*`) and otherwise uses English. There is no language selector yet.
+## Language
+
+The header offers a native **English / Español** selector on every width. Switching updates the UI in place (no reload or route change) and keeps `document.documentElement.lang` in sync. The chosen locale is stored in `localStorage` under `onebody.locale`; on load the app uses a valid stored value, otherwise the browser language (`es` or `es-*` → Spanish), otherwise English. Storage read/write failures are ignored and the app falls back to detection.

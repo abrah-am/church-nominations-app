@@ -8,7 +8,7 @@ import { messages, type Locale } from '@/i18n/messages'
 
 function renderApp(path: string, locale: Locale = 'en') {
   return render(
-    <LocaleProvider locale={locale}>
+    <LocaleProvider initialLocale={locale}>
       <MemoryRouter initialEntries={[path]}>
         <AppRoutes />
       </MemoryRouter>
