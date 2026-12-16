@@ -1,6 +1,6 @@
 # APP-002.1 — Application language selector
 
-**Status:** Ready
+**Status:** Completed
 **Module:** Core
 **Priority:** P0
 **Dependencies:** APP-002
@@ -25,4 +25,4 @@ Backend preferences, new languages, translation services, auth, election workflo
 Focused tests for both directions of switching, route preservation, persistence/restoration, invalid or unavailable storage, browser fallback and document lang. Preserve existing shell tests. Run npm run check; verify keyboard and both languages at all three viewport widths. Report actual results and screenshots or unexecuted checks.
 
 ## Delivery evidence
-Pending implementation and human acceptance.
+Merged [PR #47](https://github.com/abrah-am/church-nominations-app/pull/47), main d7fe8ac. CI passed on branch and main; PR reports 22 tests, lint/build and both locales at 1440/390/320px. Owner proceeded to APP-003. Native select arrow-key commit and screen-reader testing remain unverified; browser checks not independently repeated.
