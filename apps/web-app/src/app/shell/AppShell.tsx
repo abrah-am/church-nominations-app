@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { findDestination } from '@/app/navigation'
 import { defaultPath } from '@/app/paths'
 import { AppNavigation } from '@/app/shell/AppNavigation'
+import { LanguageSelector } from '@/app/shell/LanguageSelector'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -59,32 +60,36 @@ export function AppShell() {
             {current ? copy[current.labelKey] : copy.appName}
           </p>
 
-          <Sheet open={navigationOpen} onOpenChange={setNavigationOpen}>
-            <SheetTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11 min-w-11 shrink-0 gap-[7px] rounded-[7px] bg-card px-2.5 text-[11px] font-semibold lg:hidden"
-                />
-              }
-            >
-              <Menu aria-hidden="true" focusable="false" />
-              <span>{copy.openNavigation}</span>
-            </SheetTrigger>
-            <SheetContent
-              side="left"
-              closeLabel={copy.closeNavigation}
-              inert={!navigationOpen}
-              className="px-3.5 pt-5 pb-5.5 data-[side=left]:w-[min(286px,calc(100vw-40px))] data-[side=left]:sm:max-w-[286px]"
-            >
-              <SheetHeader className="gap-1 border-b border-border px-1.5 pt-0 pr-10.5 pb-4">
-                <SheetTitle className="font-bold">{copy.appName}</SheetTitle>
-                <SheetDescription className="text-[11px]">{copy.navigationLabel}</SheetDescription>
-              </SheetHeader>
-              <AppNavigation onNavigate={() => setNavigationOpen(false)} />
-            </SheetContent>
-          </Sheet>
+          <div className="flex shrink-0 items-center gap-2">
+            <LanguageSelector />
+
+            <Sheet open={navigationOpen} onOpenChange={setNavigationOpen}>
+              <SheetTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 min-w-11 shrink-0 gap-[7px] rounded-[7px] bg-card px-2.5 text-[11px] font-semibold lg:hidden"
+                  />
+                }
+              >
+                <Menu aria-hidden="true" focusable="false" />
+                <span>{copy.openNavigation}</span>
+              </SheetTrigger>
+              <SheetContent
+                side="left"
+                closeLabel={copy.closeNavigation}
+                inert={!navigationOpen}
+                className="px-3.5 pt-5 pb-5.5 data-[side=left]:w-[min(286px,calc(100vw-40px))] data-[side=left]:sm:max-w-[286px]"
+              >
+                <SheetHeader className="gap-1 border-b border-border px-1.5 pt-0 pr-10.5 pb-4">
+                  <SheetTitle className="font-bold">{copy.appName}</SheetTitle>
+                  <SheetDescription className="text-[11px]">{copy.navigationLabel}</SheetDescription>
+                </SheetHeader>
+                <AppNavigation onNavigate={() => setNavigationOpen(false)} />
+              </SheetContent>
+            </Sheet>
+          </div>
         </header>
 
         <main
