@@ -27,6 +27,15 @@ type MessageCatalog = {
   mainContentLabel: string
   languageLabel: string
   placeholderDescription: string
+  loginTitle: string
+  loginDescription: string
+  loginEmailLabel: string
+  loginPasswordLabel: string
+  loginSubmit: string
+  loginEmailRequired: string
+  loginEmailInvalid: string
+  loginPasswordRequired: string
+  loginNotConnected: string
 }
 
 export type Messages = MessageCatalog
@@ -48,6 +57,16 @@ export const messages = {
     languageLabel: 'Language',
     placeholderDescription:
       'This destination is a placeholder. Its workflow is not implemented yet.',
+    loginTitle: 'Sign in',
+    loginDescription: 'Enter your email and password to continue to OneBody.',
+    loginEmailLabel: 'Email',
+    loginPasswordLabel: 'Password',
+    loginSubmit: 'Sign in',
+    loginEmailRequired: 'Enter your email.',
+    loginEmailInvalid: 'Enter a valid email address, such as name@example.com.',
+    loginPasswordRequired: 'Enter your password.',
+    loginNotConnected:
+      'Sign-in is not connected yet. Authentication will be available in an upcoming update.',
   },
   es: {
     appName: 'OneBody',
@@ -65,6 +84,17 @@ export const messages = {
     languageLabel: 'Idioma',
     placeholderDescription:
       'Este destino es un marcador de posición. Su flujo de trabajo aún no está implementado.',
+    loginTitle: 'Iniciar sesión',
+    loginDescription: 'Ingresa tu correo electrónico y tu contraseña para continuar a OneBody.',
+    loginEmailLabel: 'Correo electrónico',
+    loginPasswordLabel: 'Contraseña',
+    loginSubmit: 'Iniciar sesión',
+    loginEmailRequired: 'Ingresa tu correo electrónico.',
+    loginEmailInvalid:
+      'Ingresa una dirección de correo electrónico válida, como nombre@ejemplo.com.',
+    loginPasswordRequired: 'Ingresa tu contraseña.',
+    loginNotConnected:
+      'El inicio de sesión aún no está conectado. La autenticación estará disponible en una próxima actualización.',
   },
 } as const satisfies Record<Locale, MessageCatalog>
 

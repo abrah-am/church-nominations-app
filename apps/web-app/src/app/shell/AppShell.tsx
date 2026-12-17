@@ -4,7 +4,6 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { findDestination } from '@/app/navigation'
 import { defaultPath } from '@/app/paths'
 import { AppNavigation } from '@/app/shell/AppNavigation'
-import { LanguageSelector } from '@/app/shell/LanguageSelector'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -14,6 +13,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { LanguageSelector } from '@/i18n/LanguageSelector'
 import { useMessages } from '@/i18n/locale-context'
 
 const brandLinkClassName =
