@@ -20,14 +20,14 @@ New implementation targets `apps/web-app`, reusing verified API capabilities in 
 
 ### Active implementation queue
 
-APP-001 and APP-002 are completed; APP-002.1 is refined and next. Ready means requirements are prepared for review, not authorization to implement. Refine subsequent stories progressively; verify existing API contracts and approved product decisions before coding. Sizes are qualitative estimates.
+APP-001, APP-002 and APP-002.1 are completed; APP-003 is refined and next. Ready means requirements are prepared for review, not authorization to implement. Refine subsequent stories progressively; verify existing API contracts and approved product decisions before coding. Sizes are qualitative estimates.
 
 | ID | Story | Priority | Size | Status | Dependencies |
 | --- | --- | --- | --- | --- | --- |
 | APP-001 | [Initialize OneBody frontend](../stories/APP-001/requirements.md) | P0 | Small | Completed (PR #44) | OB-M0 |
 | APP-002 | [Application shell and navigation](../stories/APP-002/requirements.md) | P0 | Small | Completed (PR #45) | APP-001 |
-| APP-002.1 | [Application language selector](../stories/APP-002.1/requirements.md) | P0 | Small | Ready | APP-002 |
-| APP-003 | Login page | P0 | Small | Backlog | APP-002.1 |
+| APP-002.1 | [Application language selector](../stories/APP-002.1/requirements.md) | P0 | Small | Completed (PR #47) | APP-002 |
+| APP-003 | [Login page](../stories/APP-003/requirements.md) | P0 | Small | Ready | APP-002.1 |
 | APP-004 | Local authentication and protected routes | P0 | Medium | Backlog | APP-003; verified identity API |
 | APP-005 | Church selection and context | P0 | Medium | Backlog | APP-004; verified church API and membership constraints |
 | APP-006 | Nominations module landing page | P0 | Small | Backlog | APP-005 |
