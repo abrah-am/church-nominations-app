@@ -1,6 +1,6 @@
 # APP-003 — Login page
 
-**Status:** Ready
+**Status:** Completed
 **Module:** Core
 **Priority:** P0
 **Dependencies:** APP-002.1
@@ -27,4 +27,4 @@ API integration, real or simulated authentication, protected routes, registratio
 Focused tests for /login outside shell, required and invalid email errors, valid submission status without navigation or network, language switching preserving inputs and translating errors, and existing routes. Run npm run check; verify both languages at all three widths and keyboard behavior. Report screenshots, actual results and unexecuted checks. Use dummy credentials only.
 
 ## Delivery evidence
-Pending implementation and human acceptance.
+Merged [PR #49](https://github.com/abrah-am/church-nominations-app/pull/49), main 3a54ee3. Owner confirmed merge and requested next story. CI passed on branch and main; PR reports 50 tests, lint/build and browser validation at 1440/390/320 in both locales. Reviewed login and route source; browser checks not independently repeated.
