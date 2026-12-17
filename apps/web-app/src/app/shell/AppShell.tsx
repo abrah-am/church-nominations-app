@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { findDestination } from '@/app/navigation'
 import { defaultPath } from '@/app/paths'
 import { AppNavigation } from '@/app/shell/AppNavigation'
+import { SessionControls } from '@/app/shell/SessionControls'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -45,6 +46,7 @@ export function AppShell() {
           <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{copy.appTagline}</p>
         </div>
         <AppNavigation />
+        <SessionControls />
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-col">
@@ -80,13 +82,14 @@ export function AppShell() {
                 side="left"
                 closeLabel={copy.closeNavigation}
                 inert={!navigationOpen}
-                className="px-3.5 pt-5 pb-5.5 data-[side=left]:w-[min(286px,calc(100vw-40px))] data-[side=left]:sm:max-w-[286px]"
+                className="overflow-y-auto px-3.5 pt-5 pb-5.5 data-[side=left]:w-[min(286px,calc(100vw-40px))] data-[side=left]:sm:max-w-[286px]"
               >
                 <SheetHeader className="gap-1 border-b border-border px-1.5 pt-0 pr-10.5 pb-4">
                   <SheetTitle className="font-bold">{copy.appName}</SheetTitle>
                   <SheetDescription className="text-[11px]">{copy.navigationLabel}</SheetDescription>
                 </SheetHeader>
                 <AppNavigation onNavigate={() => setNavigationOpen(false)} />
+                <SessionControls onSignOut={() => setNavigationOpen(false)} />
               </SheetContent>
             </Sheet>
           </div>

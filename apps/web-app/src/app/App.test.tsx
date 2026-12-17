@@ -1,42 +1,30 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { AppRoutes } from '@/app/routes'
-import { LocaleProvider } from '@/i18n/LocaleProvider'
-import { messages, type Locale } from '@/i18n/messages'
-
-function renderApp(path: string, locale: Locale = 'en') {
-  return render(
-    <LocaleProvider initialLocale={locale}>
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-      </MemoryRouter>
-    </LocaleProvider>,
-  )
-}
+import { messages } from '@/i18n/messages'
+import { renderSignedIn as renderApp } from '@/test/auth'
 
 function sidebarNavigation() {
   return within(screen.getByRole('complementary', { name: messages.en.sidebarLabel }))
 }
 
 describe('application shell routing', () => {
-  it('sends the default route to Nominations and marks it as the current destination', () => {
-    renderApp('/')
+  it('sends the default route to Nominations and marks it as the current destination', async () => {
+    await renderApp('/')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Nominations' })).toBeInTheDocument()
     expect(sidebarNavigation().getByRole('link', { name: 'Nominations' })).toHaveAttribute('aria-current', 'page')
     expect(sidebarNavigation().getByRole('link', { name: 'Settings' })).not.toHaveAttribute('aria-current')
   })
 
-  it('redirects unknown routes to Nominations', () => {
-    renderApp('/elections/2027')
+  it('redirects unknown routes to Nominations', async () => {
+    await renderApp('/elections/2027')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Nominations' })).toBeInTheDocument()
   })
 
-  it('offers only Nominations and Settings in the sidebar', () => {
-    renderApp('/')
+  it('offers only Nominations and Settings in the sidebar', async () => {
+    await renderApp('/')
 
     const links = sidebarNavigation()
       .getAllByRole('link')
@@ -46,7 +34,7 @@ describe('application shell routing', () => {
 
   it('moves active indication to Settings after navigating', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    await renderApp('/')
 
     await user.click(sidebarNavigation().getByRole('link', { name: 'Settings' }))
 
@@ -55,8 +43,8 @@ describe('application shell routing', () => {
     expect(sidebarNavigation().getByRole('link', { name: 'Nominations' })).not.toHaveAttribute('aria-current')
   })
 
-  it('exposes a skip link that targets the main landmark', () => {
-    renderApp('/')
+  it('exposes a skip link that targets the main landmark', async () => {
+    await renderApp('/')
 
     const skipLink = screen.getByRole('link', { name: messages.en.skipToMainContent })
     expect(skipLink).toHaveAttribute('href', '#main-content')
@@ -67,8 +55,8 @@ describe('application shell routing', () => {
 })
 
 describe('application shell localization', () => {
-  it('renders Spanish navigation, placeholder and accessibility strings', () => {
-    renderApp('/settings', 'es')
+  it('renders Spanish navigation, placeholder and accessibility strings', async () => {
+    await renderApp('/settings', 'es')
 
     const sidebar = within(screen.getByRole('complementary', { name: messages.es.sidebarLabel }))
     expect(sidebar.getByRole('link', { name: 'Nominaciones' })).toBeInTheDocument()
@@ -84,7 +72,7 @@ describe('application shell localization', () => {
 describe('mobile navigation sheet', () => {
   it('opens from the menu button, navigates, closes and restores focus to the button', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    await renderApp('/')
 
     const trigger = screen.getByRole('button', { name: messages.en.openNavigation })
     await user.click(trigger)
@@ -101,7 +89,7 @@ describe('mobile navigation sheet', () => {
 
   it('supports keyboard open, Escape dismissal and focus restoration', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    await renderApp('/')
 
     const trigger = screen.getByRole('button', { name: messages.en.openNavigation })
     trigger.focus()
@@ -119,7 +107,7 @@ describe('mobile navigation sheet', () => {
 
   it('closes from the close button without changing the route', async () => {
     const user = userEvent.setup()
-    renderApp('/settings')
+    await renderApp('/settings')
 
     await user.click(screen.getByRole('button', { name: messages.en.openNavigation }))
     const dialog = await screen.findByRole('dialog', { name: messages.en.appName })

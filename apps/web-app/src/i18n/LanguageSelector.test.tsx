@@ -6,13 +6,18 @@ import { AppRoutes } from '@/app/routes'
 import { LocaleProvider } from '@/i18n/LocaleProvider'
 import { localeStorageKey } from '@/i18n/locale-storage'
 import { messages } from '@/i18n/messages'
+import { AuthProvider } from '@/features/auth/AuthProvider'
+import { createSignedInSession } from '@/test/auth'
 
-function renderShell(path = '/settings') {
+async function renderShell(path = '/settings') {
+  const session = await createSignedInSession()
   return render(
     <LocaleProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-      </MemoryRouter>
+      <AuthProvider session={session}>
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </AuthProvider>
     </LocaleProvider>,
   )
 }
@@ -61,8 +66,8 @@ describe('application language selector', () => {
     window.localStorage.clear()
   })
 
-  it('offers English and Español as fixed options with the current locale selected', () => {
-    renderShell()
+  it('offers English and Español as fixed options with the current locale selected', async () => {
+    await renderShell()
 
     const select = languageSelect(messages.en.languageLabel)
     const options = within(select).getAllByRole('option')
@@ -72,7 +77,7 @@ describe('application language selector', () => {
 
   it('switches to Spanish immediately while keeping the current route mounted', async () => {
     const user = userEvent.setup()
-    renderShell('/settings')
+    await renderShell('/settings')
     const headingBefore = screen.getByRole('heading', { level: 1, name: 'Settings' })
 
     await user.selectOptions(languageSelect(messages.en.languageLabel), 'es')
@@ -85,7 +90,7 @@ describe('application language selector', () => {
   it('switches back to English from a restored Spanish session', async () => {
     const user = userEvent.setup()
     window.localStorage.setItem(localeStorageKey, 'es')
-    renderShell('/settings')
+    await renderShell('/settings')
     expectSpanishShell()
 
     await user.selectOptions(languageSelect(messages.es.languageLabel), 'en')
@@ -96,7 +101,7 @@ describe('application language selector', () => {
 
   it('persists only explicit selections', async () => {
     const user = userEvent.setup()
-    renderShell()
+    await renderShell()
     expect(window.localStorage.getItem(localeStorageKey)).toBeNull()
 
     await user.selectOptions(languageSelect(messages.en.languageLabel), 'es')
@@ -105,9 +110,9 @@ describe('application language selector', () => {
     expect(window.localStorage.length).toBe(1)
   })
 
-  it('sets the document language from the first render', () => {
+  it('sets the document language from the first render', async () => {
     setBrowserLanguage('es-MX')
-    renderShell()
+    await renderShell()
 
     expect(document.documentElement.lang).toBe('es')
   })
@@ -115,11 +120,11 @@ describe('application language selector', () => {
   it.each([
     ['es-MX', 'es'],
     ['fr-FR', 'en'],
-  ])('ignores invalid stored values and uses the browser language %s', (language, expected) => {
+  ])('ignores invalid stored values and uses the browser language %s', async (language, expected) => {
     window.localStorage.setItem(localeStorageKey, 'fr')
     setBrowserLanguage(language)
 
-    renderShell()
+    await renderShell()
 
     expect(document.documentElement.lang).toBe(expected)
     if (expected === 'es') {
@@ -129,13 +134,13 @@ describe('application language selector', () => {
     }
   })
 
-  it('falls back to the browser language when storage cannot be read', () => {
+  it('falls back to the browser language when storage cannot be read', async () => {
     setBrowserLanguage('es')
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new DOMException('Storage disabled', 'SecurityError')
     })
 
-    renderShell()
+    await renderShell()
 
     expectSpanishShell()
   })
@@ -145,7 +150,7 @@ describe('application language selector', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError')
     })
-    renderShell()
+    await renderShell()
 
     await user.selectOptions(languageSelect(messages.en.languageLabel), 'es')
 
