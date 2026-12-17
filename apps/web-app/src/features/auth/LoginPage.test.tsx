@@ -1,25 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AppRoutes } from '@/app/routes'
-import { LocaleProvider } from '@/i18n/LocaleProvider'
 import { messages, type Locale } from '@/i18n/messages'
+import { createFetchMock, createTestSession, renderApp, type FetchMock } from '@/test/auth'
 
-function LocationProbe() {
-  const { pathname, search } = useLocation()
-  return <span data-testid="location">{`${pathname}${search}`}</span>
-}
-
-function renderLogin(locale: Locale = 'en') {
-  return render(
-    <LocaleProvider initialLocale={locale}>
-      <MemoryRouter initialEntries={['/login']}>
-        <AppRoutes />
-        <LocationProbe />
-      </MemoryRouter>
-    </LocaleProvider>,
-  )
+function renderLogin(locale: Locale = 'en', fetchMock: FetchMock = createFetchMock()) {
+  return renderApp('/login', { locale, session: createTestSession(fetchMock) })
 }
 
 function emailField(locale: Locale = 'en') {
@@ -152,28 +138,6 @@ describe('login page', () => {
     expect(passwordField()).toHaveAttribute('aria-invalid', 'true')
   })
 
-  it('reports that authentication is not connected on valid submission without navigating or sending anything', async () => {
-    const user = userEvent.setup()
-    const fetchSpy = vi.spyOn(globalThis, 'fetch')
-    const xhrOpen = vi.spyOn(XMLHttpRequest.prototype, 'open')
-    renderLogin()
-
-    await user.type(emailField(), 'admin@example.com')
-    await user.type(passwordField(), 'dummy-password{Enter}')
-
-    expect(screen.getByRole('status')).toHaveTextContent(messages.en.loginNotConnected)
-    expect(screen.getByTestId('location')).toHaveTextContent('/login')
-    expect(screen.getByRole('heading', { level: 1, name: messages.en.loginTitle })).toBeInTheDocument()
-    expectNoShell()
-    expect(fetchSpy).not.toHaveBeenCalled()
-    expect(xhrOpen).not.toHaveBeenCalled()
-    expect(window.localStorage.length).toBe(0)
-    expect(window.sessionStorage.length).toBe(0)
-    expect(document.cookie).toBe('')
-    expect(emailField()).not.toHaveAttribute('aria-invalid')
-    expect(passwordField()).not.toHaveAttribute('aria-invalid')
-  })
-
   it('switches language in place, keeping typed input and translating errors', async () => {
     const user = userEvent.setup()
     renderLogin()
@@ -194,52 +158,134 @@ describe('login page', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/login')
     expect(document.documentElement.lang).toBe('es')
   })
-
-  it('translates the not-connected status when switching language after submission', async () => {
-    const user = userEvent.setup()
-    renderLogin('es')
-
-    await user.type(emailField('es'), 'admin@example.com')
-    await user.type(passwordField('es'), 'dummy-password')
-    await user.click(submitButton('es'))
-    expect(screen.getByRole('status')).toHaveTextContent(messages.es.loginNotConnected)
-
-    await user.selectOptions(screen.getByRole('combobox', { name: messages.es.languageLabel }), 'en')
-
-    expect(screen.getByRole('status')).toHaveTextContent(messages.en.loginNotConnected)
-    expect(emailField()).toHaveValue('admin@example.com')
-  })
 })
 
-describe('existing routes alongside login', () => {
-  function renderAt(path: string) {
-    return render(
-      <LocaleProvider initialLocale="en">
-        <MemoryRouter initialEntries={[path]}>
-          <AppRoutes />
-          <LocationProbe />
-        </MemoryRouter>
-      </LocaleProvider>,
-    )
-  }
-
-  it.each([
-    ['/', '/nominations', 'Nominations'],
-    ['/nominations', '/nominations', 'Nominations'],
-    ['/settings', '/settings', 'Settings'],
-    ['/unknown', '/nominations', 'Nominations'],
-  ])('keeps %s inside the shell at %s without redirecting to login', (entry, resolved, heading) => {
-    renderAt(entry)
-
-    expect(screen.getByTestId('location')).toHaveTextContent(resolved)
-    expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
-    expect(screen.getByRole('complementary', { name: messages.en.sidebarLabel })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: messages.en.loginTitle })).not.toBeInTheDocument()
+describe('login submission', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    window.sessionStorage.clear()
   })
 
-  it('does not advertise login in the shell navigation', () => {
-    renderAt('/nominations')
+  async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>, locale: Locale = 'en') {
+    await user.type(emailField(locale), 'Admin@Example.com')
+    await user.type(passwordField(locale), ' dummy-password ')
+    await user.click(submitButton(locale))
+  }
 
-    expect(screen.queryByRole('link', { name: messages.en.loginTitle })).not.toBeInTheDocument()
+  it('does not call the API when local validation fails', async () => {
+    const user = userEvent.setup()
+    const fetchMock = createFetchMock()
+    renderLogin('en', fetchMock)
+
+    await user.click(submitButton())
+    await user.type(emailField(), 'not-an-email')
+    await user.type(passwordField(), 'dummy-password')
+    await user.click(submitButton())
+
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('signs in with the entered email and unchanged password, then opens Nominations', async () => {
+    const user = userEvent.setup()
+    const fetchMock = createFetchMock()
+    renderLogin('en', fetchMock)
+
+    await fillAndSubmit(user)
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Nominations' })).toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('/nominations')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('http://localhost:8080/api/auth/me')
+    const authorization = new Headers(init?.headers).get('Authorization')
+    expect(authorization).toBe(`Basic ${btoa('Admin@Example.com: dummy-password ')}`)
+    expect(window.localStorage.length).toBe(0)
+    expect(window.sessionStorage.length).toBe(0)
+    expect(document.cookie).toBe('')
+    expect(document.body.textContent).not.toContain('dummy-password')
+  })
+
+  it('shows a pending state, blocks duplicate submissions and clears the password afterwards', async () => {
+    const user = userEvent.setup()
+    let release: (response: Response) => void = () => {}
+    const fetchMock = createFetchMock(
+      () => new Promise<Response>((resolve) => (release = resolve)),
+    )
+    renderLogin('en', fetchMock)
+
+    await fillAndSubmit(user)
+
+    expect(screen.getByRole('status')).toHaveTextContent(messages.en.loginPending)
+    expect(submitButton()).toBeDisabled()
+    await user.type(passwordField(), '{Enter}')
+    await user.click(submitButton())
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    release(new Response('{}', { status: 401 }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(messages.en.loginErrorInvalidCredentials)
+    expect(passwordField()).toHaveValue('')
+    expect(emailField()).toHaveValue('Admin@Example.com')
+    expect(submitButton()).toBeEnabled()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it.each([
+    [401, 'loginErrorInvalidCredentials'],
+    [403, 'loginErrorForbidden'],
+    [503, 'loginErrorUnavailable'],
+    [500, 'loginErrorUnexpected'],
+  ] as const)('shows a localized message for HTTP %i without leaking server text', async (status, key) => {
+    const user = userEvent.setup()
+    const fetchMock = createFetchMock(
+      () => new Response('stack trace: SecretServerDetail', { status }),
+    )
+    renderLogin('es', fetchMock)
+
+    await fillAndSubmit(user, 'es')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(messages.es[key])
+    expect(document.body.textContent).not.toContain('SecretServerDetail')
+    expect(passwordField('es')).toHaveValue('')
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('/login')
+  })
+
+  it('reports network failures and malformed responses without signing in', async () => {
+    const user = userEvent.setup()
+    const fetchMock = createFetchMock()
+    renderLogin('en', fetchMock)
+
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    await fillAndSubmit(user)
+    expect(await screen.findByRole('alert')).toHaveTextContent(messages.en.loginErrorUnavailable)
+
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ email: 'a@b.co' }), { status: 200 }))
+    await user.type(passwordField(), 'dummy-password')
+    await user.click(submitButton())
+    expect(await screen.findByRole('alert')).toHaveTextContent(messages.en.loginErrorUnexpected)
+    expect(screen.getByTestId('location')).toHaveTextContent('/login')
+  })
+
+  it('translates the failure message when switching language', async () => {
+    const user = userEvent.setup()
+    renderLogin('en', createFetchMock(() => new Response('', { status: 401 })))
+
+    await fillAndSubmit(user)
+    expect(await screen.findByRole('alert')).toHaveTextContent(messages.en.loginErrorInvalidCredentials)
+    await user.selectOptions(screen.getByRole('combobox', { name: messages.en.languageLabel }), 'es')
+
+    expect(screen.getByRole('alert')).toHaveTextContent(messages.es.loginErrorInvalidCredentials)
+  })
+
+  it('clears the failure message when the user edits a field', async () => {
+    const user = userEvent.setup()
+    renderLogin('en', createFetchMock(() => new Response('', { status: 401 })))
+
+    await fillAndSubmit(user)
+    await screen.findByRole('alert')
+    await user.type(passwordField(), 'x')
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

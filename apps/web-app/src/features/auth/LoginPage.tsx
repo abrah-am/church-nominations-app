@@ -1,7 +1,11 @@
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useAuth } from '@/features/auth/auth-context'
+import type { SignInFailure } from '@/features/auth/auth-session'
+import { safeReturnPath } from '@/features/auth/return-path'
 import {
   firstInvalidField,
   validateLoginForm,
@@ -14,15 +18,27 @@ import { useMessages } from '@/i18n/locale-context'
 
 const emptyValues: LoginFormValues = { email: '', password: '' }
 
+const failureMessageKeys = {
+  invalidCredentials: 'loginErrorInvalidCredentials',
+  forbidden: 'loginErrorForbidden',
+  unavailable: 'loginErrorUnavailable',
+  unexpected: 'loginErrorUnexpected',
+  notConfigured: 'loginErrorNotConfigured',
+} as const satisfies Record<SignInFailure, string>
+
 export function LoginPage() {
   const copy = useMessages()
+  const { status, signIn } = useAuth()
+  const location = useLocation()
   const titleId = useId()
   const emailId = useId()
   const passwordId = useId()
-  // Credentials live only in this component's state; they are never sent, stored or logged.
+  // The password lives only in this component's state until submitted; it is cleared after every attempt.
   const [values, setValues] = useState<LoginFormValues>(emptyValues)
   const [errors, setErrors] = useState<LoginFormErrors>({})
-  const [notConnected, setNotConnected] = useState(false)
+  const [failure, setFailure] = useState<SignInFailure | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(false)
   const fieldRefs = useRef<Record<LoginFieldName, HTMLInputElement | null>>({
     email: null,
     password: null,
@@ -33,23 +49,45 @@ export function LoginPage() {
       const next = event.target.value
       setValues((current) => ({ ...current, [field]: next }))
       setErrors((current) => (current[field] ? { ...current, [field]: undefined } : current))
-      setNotConnected(false)
+      setFailure(null)
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (submittingRef.current) {
+      return
+    }
     const nextErrors = validateLoginForm(values)
     setErrors(nextErrors)
 
     const invalidField = firstInvalidField(nextErrors)
     if (invalidField) {
-      setNotConnected(false)
+      setFailure(null)
       fieldRefs.current[invalidField]?.focus()
       return
     }
 
-    setNotConnected(true)
+    submittingRef.current = true
+    setSubmitting(true)
+    setFailure(null)
+    try {
+      const result = await signIn(values)
+      if (result.status !== 'ignored') {
+        setValues((current) => ({ ...current, password: '' }))
+      }
+      if (result.status === 'failed') {
+        setFailure(result.error)
+        fieldRefs.current.password?.focus()
+      }
+    } finally {
+      submittingRef.current = false
+      setSubmitting(false)
+    }
+  }
+
+  if (status === 'authenticated') {
+    return <Navigate to={safeReturnPath(location.state)} replace />
   }
 
   const emailErrorId = `${emailId}-error`
@@ -84,7 +122,7 @@ export function LoginPage() {
             {copy.loginDescription}
           </p>
 
-          <form noValidate onSubmit={handleSubmit} className="grid gap-5">
+          <form noValidate onSubmit={(event) => void handleSubmit(event)} className="grid gap-5">
             <div className="grid gap-1.5">
               <Label htmlFor={emailId}>{copy.loginEmailLabel}</Label>
               <Input
@@ -99,6 +137,7 @@ export function LoginPage() {
                 autoCapitalize="none"
                 spellCheck={false}
                 required
+                readOnly={submitting}
                 value={values.email}
                 onChange={handleChange('email')}
                 aria-invalid={errors.email ? true : undefined}
@@ -123,6 +162,7 @@ export function LoginPage() {
                 type="password"
                 autoComplete="current-password"
                 required
+                readOnly={submitting}
                 value={values.password}
                 onChange={handleChange('password')}
                 aria-invalid={errors.password ? true : undefined}
@@ -136,7 +176,12 @@ export function LoginPage() {
               )}
             </div>
 
-            <Button type="submit" className="h-11 w-full text-sm font-semibold">
+            <Button
+              type="submit"
+              disabled={submitting}
+              aria-busy={submitting || undefined}
+              className="h-11 w-full text-sm font-semibold"
+            >
               {copy.loginSubmit}
             </Button>
 
@@ -144,13 +189,21 @@ export function LoginPage() {
               role="status"
               aria-live="polite"
               className={
-                notConnected
+                submitting
                   ? 'm-0 rounded-lg border border-border bg-muted px-3 py-2.5 text-[13px] leading-relaxed text-foreground'
                   : 'sr-only m-0'
               }
             >
-              {notConnected ? copy.loginNotConnected : null}
+              {submitting ? copy.loginPending : null}
             </p>
+            {failure && (
+              <p
+                role="alert"
+                className="m-0 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-[13px] leading-relaxed text-destructive"
+              >
+                {copy[failureMessageKeys[failure]]}
+              </p>
+            )}
           </form>
         </section>
       </main>

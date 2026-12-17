@@ -35,7 +35,14 @@ type MessageCatalog = {
   loginEmailRequired: string
   loginEmailInvalid: string
   loginPasswordRequired: string
-  loginNotConnected: string
+  loginPending: string
+  loginErrorInvalidCredentials: string
+  loginErrorForbidden: string
+  loginErrorUnavailable: string
+  loginErrorUnexpected: string
+  loginErrorNotConfigured: string
+  accountLabel: string
+  signOut: string
 }
 
 export type Messages = MessageCatalog
@@ -65,8 +72,16 @@ export const messages = {
     loginEmailRequired: 'Enter your email.',
     loginEmailInvalid: 'Enter a valid email address, such as name@example.com.',
     loginPasswordRequired: 'Enter your password.',
-    loginNotConnected:
-      'Sign-in is not connected yet. Authentication will be available in an upcoming update.',
+    loginPending: 'Signing in…',
+    loginErrorInvalidCredentials: 'The email or password is incorrect. Check them and try again.',
+    loginErrorForbidden: 'This account is not allowed to sign in.',
+    loginErrorUnavailable:
+      'Sign-in is unavailable. Check that the local API is running and try again.',
+    loginErrorUnexpected: 'Something went wrong while signing in. Try again.',
+    loginErrorNotConfigured:
+      'Sign-in is not available in this build. It is only supported for local development.',
+    accountLabel: 'Signed-in account',
+    signOut: 'Sign out',
   },
   es: {
     appName: 'OneBody',
@@ -93,8 +108,17 @@ export const messages = {
     loginEmailInvalid:
       'Ingresa una dirección de correo electrónico válida, como nombre@ejemplo.com.',
     loginPasswordRequired: 'Ingresa tu contraseña.',
-    loginNotConnected:
-      'El inicio de sesión aún no está conectado. La autenticación estará disponible en una próxima actualización.',
+    loginPending: 'Iniciando sesión…',
+    loginErrorInvalidCredentials:
+      'El correo electrónico o la contraseña son incorrectos. Revísalos e inténtalo de nuevo.',
+    loginErrorForbidden: 'Esta cuenta no tiene permiso para iniciar sesión.',
+    loginErrorUnavailable:
+      'El inicio de sesión no está disponible. Comprueba que la API local esté en ejecución e inténtalo de nuevo.',
+    loginErrorUnexpected: 'Algo salió mal al iniciar sesión. Inténtalo de nuevo.',
+    loginErrorNotConfigured:
+      'El inicio de sesión no está disponible en esta compilación. Solo se admite para desarrollo local.',
+    accountLabel: 'Cuenta con sesión iniciada',
+    signOut: 'Cerrar sesión',
   },
 } as const satisfies Record<Locale, MessageCatalog>
 
