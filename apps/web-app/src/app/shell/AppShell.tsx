@@ -14,6 +14,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { ChurchIndicator } from '@/features/church/ChurchIndicator'
 import { LanguageSelector } from '@/i18n/LanguageSelector'
 import { useMessages } from '@/i18n/locale-context'
 
@@ -50,7 +51,7 @@ export function AppShell() {
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-col">
-        <header className="flex min-h-15 items-center justify-between gap-2.5 border-b border-border bg-card px-3 py-2 lg:px-8.5">
+        <header className="flex min-h-15 flex-wrap items-center justify-between gap-x-2.5 gap-y-2 border-b border-border bg-card px-3 py-2 lg:flex-nowrap lg:px-8.5">
           <Link
             to={defaultPath}
             aria-label={copy.homeLinkLabel}
@@ -61,6 +62,8 @@ export function AppShell() {
           <p className="m-0 hidden text-sm font-semibold text-foreground lg:block">
             {current ? copy[current.labelKey] : copy.appName}
           </p>
+
+          <ChurchIndicator className="max-lg:order-last max-lg:basis-full lg:ml-auto lg:max-w-[min(420px,40%)]" />
 
           <div className="flex shrink-0 items-center gap-2">
             <LanguageSelector />

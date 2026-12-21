@@ -43,6 +43,10 @@ type MessageCatalog = {
   loginErrorNotConfigured: string
   accountLabel: string
   signOut: string
+  churchLabel: string
+  noChurchLabel: string
+  noChurchTitle: string
+  noChurchDescription: string
 }
 
 export type Messages = MessageCatalog
@@ -82,6 +86,11 @@ export const messages = {
       'Sign-in is not available in this build. It is only supported for local development.',
     accountLabel: 'Signed-in account',
     signOut: 'Sign out',
+    churchLabel: 'Church',
+    noChurchLabel: 'No church assigned',
+    noChurchTitle: 'No church assigned',
+    noChurchDescription:
+      'Your account is not linked to a church, so Nominations is not available. You can still open Settings or sign out.',
   },
   es: {
     appName: 'OneBody',
@@ -119,6 +128,11 @@ export const messages = {
       'El inicio de sesión no está disponible en esta compilación. Solo se admite para desarrollo local.',
     accountLabel: 'Cuenta con sesión iniciada',
     signOut: 'Cerrar sesión',
+    churchLabel: 'Iglesia',
+    noChurchLabel: 'Sin iglesia asignada',
+    noChurchTitle: 'Sin iglesia asignada',
+    noChurchDescription:
+      'Tu cuenta no está vinculada a una iglesia, por lo que Nominaciones no está disponible. Aún puedes abrir Configuración o cerrar sesión.',
   },
 } as const satisfies Record<Locale, MessageCatalog>
 
