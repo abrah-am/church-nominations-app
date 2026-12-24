@@ -96,14 +96,15 @@ describe('protected routes', () => {
     expect(document.body.textContent).not.toContain(testCredentials.password)
   })
 
-  it('signs in an account that has no church', async () => {
+  it('signs in an account that has no church and shows the empty state instead of Nominations', async () => {
     const session = createTestSession(
       createFetchMock(() => Response.json({ ...testAccount, church: null })),
     )
     await session.signIn(testCredentials)
     renderApp('/nominations', { session })
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Nominations' })).toBeInTheDocument()
+    expect(session.getState().status).toBe('authenticated')
+    expect(screen.getByRole('heading', { level: 1, name: messages.en.noChurchTitle })).toBeInTheDocument()
   })
 })
 

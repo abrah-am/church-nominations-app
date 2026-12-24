@@ -4,6 +4,7 @@ import { AppShell } from '@/app/shell/AppShell'
 import { DestinationPlaceholder } from '@/app/shell/DestinationPlaceholder'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
+import { RequireChurch } from '@/features/church/RequireChurch'
 
 export function AppRoutes() {
   return (
@@ -13,7 +14,10 @@ export function AppRoutes() {
       <Route element={<RequireAuth />}>
         <Route element={<AppShell />}>
           <Route index element={<Navigate to={defaultPath} replace />} />
-          <Route path={paths.nominations} element={<DestinationPlaceholder titleKey="navNominations" />} />
+          {/* Church-dependent routes go here; accounts without a church see an empty state instead. */}
+          <Route element={<RequireChurch />}>
+            <Route path={paths.nominations} element={<DestinationPlaceholder titleKey="navNominations" />} />
+          </Route>
           <Route path={paths.settings} element={<DestinationPlaceholder titleKey="navSettings" />} />
           <Route path="*" element={<Navigate to={defaultPath} replace />} />
         </Route>
